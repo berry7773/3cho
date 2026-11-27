@@ -159,7 +159,10 @@
     padding: 12px;
   }
   .photo-area img { width: 100%; max-height: 360px; object-fit: contain; border-radius: 10px; }
-  #photoInput { display: none; }
+  #photoInput, #albumInput { display: none; }
+  .photo-btns { display: flex; gap: 8px; }
+  .photo-btns .btn { flex: 1; font-size: 17px; padding: 16px 8px; }
+  .photo-btns .btn.ghost { margin-top: 0; }
 
   /* 입력 */
   .field { margin-bottom: 16px; }
@@ -188,6 +191,53 @@
   .check { display: flex; align-items: center; gap: 8px; font-size: 14.5px; margin-top: 8px; color: var(--sub); }
   .check input { width: 20px; height: 20px; accent-color: var(--btn); }
   .error { color: var(--high); font-size: 14px; margin-bottom: 10px; min-height: 1em; }
+
+  /* 자동 읽기 */
+  .ocr-status { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 14.5px; }
+  .ocr-status[hidden] { display: none; }
+  .progress { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .progress span { display: block; height: 100%; width: 0; background: var(--btn); transition: width 0.3s; }
+  input.auto { border-color: var(--warn); background: rgba(240,160,32,0.08); }
+  input.miss { border-color: var(--high); }
+  .flag { font-size: 12px; font-weight: 700; margin-left: 6px; padding: 2px 8px; border-radius: 999px; }
+  .flag:empty { display: none; }
+  .flag.auto { background: rgba(240,160,32,0.18); color: var(--warn); }
+  .flag.miss { background: rgba(229,72,77,0.12); color: var(--high); }
+  .flag.ok { background: rgba(47,168,107,0.15); color: var(--ok); }
+
+  .ing { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--soft); }
+  .ing[hidden] { display: none; }
+  .ing p { font-size: 14.5px; margin-bottom: 8px; }
+  .ing .seg { margin-bottom: 0; }
+  .cups .max { opacity: 0.35; }
+  details.more { margin-top: 14px; background: var(--card); border-radius: 16px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+  details.more summary { font-weight: 700; font-size: 15.5px; cursor: pointer; list-style: none; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::after { content: ' ▾'; color: var(--sub); }
+  details.more[open] summary::after { content: ' ▴'; }
+  details.more ul { margin: 10px 0 0 18px; font-size: 14.5px; }
+  details.more li { margin-bottom: 8px; }
+  details.more .src { font-size: 12px; color: var(--sub); }
+
+  /* ② 몸속 카페인 */
+  .dose-row { display: flex; align-items: center; gap: 8px; }
+  .dose-row input { font-size: 22px; font-weight: 800; color: var(--caffeine); text-align: center; }
+  .time-big { font-size: 30px; font-weight: 800; text-align: center; color: var(--caffeine); margin: 4px 0; }
+  input[type="range"] { width: 100%; accent-color: var(--btn); height: 32px; }
+  .range-ends { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--sub); }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .quick button {
+    flex: 1; min-width: 22%; padding: 8px 4px; font-size: 13px; border-radius: 10px;
+    background: var(--bg); color: var(--sub); border: 2px solid var(--line);
+  }
+  .quick button.on { border-color: var(--btn); color: var(--btn); font-weight: 700; background: var(--soft); }
+  #chart { width: 100%; height: auto; display: block; margin-top: 6px; }
+  #chart text { font-family: inherit; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .stat { background: var(--soft); border-radius: 12px; padding: 10px 12px; text-align: center; }
+  .stat small { display: block; color: var(--sub); font-size: 12.5px; }
+  .stat b { font-size: 20px; }
+  .deadline { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 2px dashed var(--btn); font-size: 15px; text-align: center; }
 
   /* 결과 */
   .result-title { text-align: center; }
@@ -254,7 +304,9 @@
       <li><span class="num">3</span><div>'고카페인 함유' 또는 '총카페인 함량 ○○mg'
         <small>영양정보 표 밖에 있어요. 제품명 근처나 주의사항 문구 쪽을 찾아보세요.</small></div></li>
     </ul>
-    <div class="tip">💡 카페인 표시가 없다면? 1ml당 0.15mg보다 적어서 표시 의무가 없는 경우예요. 콜라·녹차 음료처럼 조금은 들어 있을 수 있어요.</div>
+    <div class="tip">💡 <b>영양정보 표에는 카페인이 나오지 않아요.</b> 카페인은 영양성분이 아니라서 ③처럼 따로 표시돼요.</div>
+    <div class="tip" style="margin-top:8px">🔎 카페인 표시가 없다면? 1ml당 0.15mg보다 적어서 표시 의무가 없는 경우예요. 이때는 <b>원재료명</b>에 커피, 녹차·홍차, 과라나, 카페인이 있는지 찾아봐요. 있으면 카페인이 조금 들어 있는 거예요.</div>
+    <div class="tip" style="margin-top:8px">📸 영양정보 표가 화면에 꽉 차게, 반듯하게 찍을수록 자동으로 잘 읽어요. 빛 반사는 피해 주세요.</div>
   </div>
   <button class="btn" type="button" onclick="go('scan')">알겠어요, 찍으러 가기</button>
 </section>
@@ -264,15 +316,24 @@
   <button class="back" type="button" onclick="go('guide')">← 찍는 위치 다시 보기</button>
   <div class="card">
     <span class="step-tag">① 내 음료 확인하기</span>
-    <h2>음료 뒷면을 찍어요</h2>
-    <p class="desc">사진은 내 휴대폰에서만 보여요. 어디에도 저장되거나 전송되지 않아요.</p>
+    <h2>음료 뒷면을 찍거나 골라요</h2>
+    <p class="desc">사진을 찍거나 앨범에서 고르면 숫자를 자동으로 읽어 채워 줘요. 사진은 내 휴대폰 안에서만 읽고, 어디에도 저장되거나 전송되지 않아요.</p>
     <div class="photo-area" id="photoArea">📷 아직 사진이 없어요</div>
     <input type="file" id="photoInput" accept="image/*" capture="environment">
-    <button class="btn" type="button" onclick="document.getElementById('photoInput').click()" id="photoBtn">사진 찍기</button>
+    <input type="file" id="albumInput" accept="image/*">
+    <div class="photo-btns">
+      <button class="btn" type="button" onclick="document.getElementById('photoInput').click()" id="photoBtn">📷 사진 찍기</button>
+      <button class="btn ghost" type="button" onclick="document.getElementById('albumInput').click()">🖼️ 앨범에서 고르기</button>
+    </div>
+    <div class="ocr-status" id="ocrStatus" hidden role="status">
+      <span id="ocrMsg"></span>
+      <div class="progress"><span id="ocrBar"></span></div>
+    </div>
   </div>
 
   <div class="card">
-    <h3>사진을 보면서 숫자를 옮겨 적어요</h3>
+    <h3>자동으로 채운 숫자를 확인해요</h3>
+    <p class="desc" style="margin-bottom:14px">글자 인식은 틀릴 수 있어요. <b>노란 칸</b>은 사진 속 숫자와 같은지 확인하고, <b>빨간 칸</b>은 직접 적어 주세요.</p>
 
     <div class="field">
       <label for="drinkName">음료 이름 <small>(선택)</small></label>
@@ -280,27 +341,35 @@
     </div>
 
     <div class="field">
-      <label for="volume"><span class="num">1</span>총 내용량</label>
-      <div class="input-wrap"><input type="number" id="volume" inputmode="decimal" min="0" placeholder="500"><span class="unit">ml</span></div>
+      <label for="volume"><span class="num">1</span>총 내용량<span class="flag" id="flag-volume"></span></label>
+      <div class="input-wrap"><input type="number" id="volume" inputmode="decimal" min="0" placeholder="예: 500"><span class="unit">ml</span></div>
     </div>
 
     <div class="field">
-      <label for="sugar"><span class="num">2</span>당류</label>
+      <label for="sugar"><span class="num">2</span>당류<span class="flag" id="flag-sugar"></span></label>
       <div class="seg" data-target="sugarBasis">
         <button type="button" class="on" data-v="total">총 내용량 기준</button>
         <button type="button" data-v="per100">100ml당</button>
       </div>
-      <div class="input-wrap"><input type="number" id="sugar" inputmode="decimal" min="0" placeholder="54"><span class="unit">g</span></div>
+      <div class="input-wrap"><input type="number" id="sugar" inputmode="decimal" min="0" placeholder="예: 54"><span class="unit">g</span></div>
     </div>
 
     <div class="field">
-      <label for="caffeine"><span class="num">3</span>카페인</label>
+      <label for="caffeine"><span class="num">3</span>카페인<span class="flag" id="flag-caffeine"></span></label>
       <div class="seg" data-target="cafBasis">
         <button type="button" class="on" data-v="total">총 함량</button>
         <button type="button" data-v="per100">100ml당</button>
       </div>
-      <div class="input-wrap"><input type="number" id="caffeine" inputmode="decimal" min="0" placeholder="80"><span class="unit">mg</span></div>
+      <div class="input-wrap"><input type="number" id="caffeine" inputmode="decimal" min="0" placeholder="예: 80"><span class="unit">mg</span></div>
       <label class="check"><input type="checkbox" id="noCaf"> 카페인 표시가 없어요</label>
+      <div class="ing" id="ingBox" hidden>
+        <p>원재료명에 <b>커피, 녹차·홍차, 과라나, 카페인</b> 중 하나가 있나요?</p>
+        <div class="seg" data-target="ing">
+          <button type="button" data-v="yes">있어요</button>
+          <button type="button" data-v="no">없어요</button>
+          <button type="button" data-v="unsure">모르겠어요</button>
+        </div>
+      </div>
     </div>
 
     <div class="field">
@@ -335,7 +404,7 @@
 
   <div class="card">
     <h3>☕ 카페인</h3>
-    <p class="center">아메리카노로 바꾸면</p>
+    <p class="center" id="rCafSub">아메리카노로 바꾸면</p>
     <p class="big caf center" id="rCups">0잔</p>
     <div class="cups" id="cupBox" aria-hidden="true"></div>
     <div class="gauge">
@@ -345,6 +414,18 @@
   </div>
 
   <div class="msg" id="rMsg"></div>
+
+  <details class="more">
+    <summary>🍬 음료 말고 간식에도 카페인이?</summary>
+    <ul>
+      <li><b>과라나</b>라는 열매 씨앗에는 커피콩보다 2~4배 많은 카페인이 들어 있어요. 에너지 젤리·사탕·초콜릿·에너지바에 자주 쓰여요.</li>
+      <li>2026년 1월 1일부터는 과라나를 넣은 간식도 1g당 카페인이 0.15mg 이상이면 <b>'고카페인 함유'</b>를 표시해야 해요.</li>
+      <li>서울시 조사에서 과라나 간식 한 번 먹는 양의 카페인은 평균 <b>97mg</b>이었어요. 몸무게 50kg 청소년의 하루 최대 권고량(125mg)에 가까워요.</li>
+      <li>에너지드링크에 과라나 젤리까지 먹으면 하루 권고량을 쉽게 넘을 수 있어요. 간식도 원재료명을 확인해 봐요!</li>
+    </ul>
+    <p class="src">출처: 서울특별시 '과라나 함유 간식 주의' (2026)</p>
+  </details>
+
   <p class="note">· 각설탕 1개 = 당류 약 3g, 아메리카노 1잔 = 카페인 약 100mg으로 계산했어요.<br>
   · 당류 권장량은 하루 50g(WHO 권고: 하루 열량의 10% 미만), 청소년 카페인 최대 권고량은 몸무게 1kg당 2.5mg(식품의약품안전처) 기준이에요.</p>
 
@@ -352,6 +433,60 @@
     <button class="btn" type="button" onclick="nextStep()">② 몸속 카페인 따라가기 →</button>
     <button class="btn ghost" type="button" onclick="resetScan()">다른 음료 확인하기</button>
   </div>
+</section>
+
+<!-- ========== 2. 몸속 카페인 따라가기 ========== -->
+<section class="screen" id="track">
+  <button class="back" type="button" onclick="go('result')">← 음료 결과로</button>
+  <div class="card">
+    <span class="step-tag">② 몸속 카페인 따라가기</span>
+    <h2>마신 카페인은 언제 빠져나갈까?</h2>
+    <p class="desc">카페인은 몸에 들어오면 약 5시간마다 절반씩 줄어들어요. 마신 시각을 바꿔 보며 잠잘 때 얼마나 남는지 확인해요.</p>
+
+    <div class="field">
+      <label for="tDose">마신 카페인 양</label>
+      <div class="dose-row"><input type="number" id="tDose" inputmode="decimal" min="0"><span class="unit">mg</span></div>
+      <p class="note" id="tDoseNote" style="margin-top:6px"></p>
+    </div>
+
+    <div class="field">
+      <label for="tDrink">마신 시각</label>
+      <p class="time-big" id="tDrinkLabel">오후 4:00</p>
+      <input type="range" id="tDrink" min="12" max="47" step="1" value="32" aria-describedby="tDrinkLabel">
+      <div class="range-ends"><span>오전 6시</span><span>밤 11시 30분</span></div>
+      <div class="quick" id="tQuick">
+        <button type="button" data-v="16">🌅 등교 전 8시</button>
+        <button type="button" data-v="26">🍱 점심 1시</button>
+        <button type="button" data-v="32">🎒 하교 4시</button>
+        <button type="button" data-v="44">📚 시험 전날 10시</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>잠자리에 드는 시각</label>
+      <div class="seg" id="tBed">
+        <button type="button" data-v="22">밤 10시</button>
+        <button type="button" data-v="23" class="on">밤 11시</button>
+        <button type="button" data-v="24">밤 12시</button>
+        <button type="button" data-v="25">새벽 1시</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📉 몸속에 남은 카페인</h3>
+    <svg id="chart" viewBox="0 0 360 240" role="img" aria-label="시간에 따라 몸속 카페인이 줄어드는 그래프"></svg>
+    <div class="stats">
+      <div class="stat"><small>잠자리에 들 때 남은 양</small><b id="tBedLeft">0mg</b></div>
+      <div class="stat"><small>다음 날 아침 7시</small><b id="tMorning">0mg</b></div>
+    </div>
+    <div class="msg" id="tMsg"></div>
+    <div class="deadline" id="tDeadline"></div>
+    <p class="note">· 반감기(절반으로 줄어드는 시간)를 5시간으로 계산했어요. 실제로는 사람마다 약 3~7시간으로 달라요.<br>
+    · 콜라 1캔(355ml)에는 카페인이 약 30mg 들어 있어요.</p>
+  </div>
+
+  <button class="btn" type="button" onclick="alert('③ 대신 마실 것 찾기는 준비 중입니다! 😊')">③ 대신 마실 것 찾기 →</button>
 </section>
 
 <script>
@@ -383,21 +518,247 @@
 
   // ---------- 사진 ----------
   let photoURL = null;
-  document.getElementById('photoInput').addEventListener('change', e => {
+  function onPhoto(e) {
     const file = e.target.files[0];
     if (!file) return;
     if (photoURL) URL.revokeObjectURL(photoURL);
     photoURL = URL.createObjectURL(file);
     document.getElementById('photoArea').innerHTML = '<img src="' + photoURL + '" alt="찍은 음료 사진">';
-    document.getElementById('photoBtn').textContent = '다시 찍기';
+    document.getElementById('photoBtn').textContent = '📷 다시 찍기';
+    e.target.value = '';
+    runOCR();
+  }
+  document.getElementById('photoInput').addEventListener('change', onPhoto);
+  document.getElementById('albumInput').addEventListener('change', onPhoto);
+
+  function setSeg(target, v) {
+    const seg = document.querySelector('.seg[data-target="' + target + '"]');
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+    basis[target] = v;
+  }
+
+  // ---------- 자동 글자 읽기 (사진은 기기 안에서만 처리) ----------
+  const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  let ocrScript = null, ocrWorkers = null, ocrLogger = null, ocrToken = 0;
+
+  function loadOCR() {
+    if (ocrScript) return ocrScript;
+    ocrScript = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = OCR_SRC;
+      s.onload = resolve;
+      s.onerror = () => { ocrScript = null; reject(new Error('load')); };
+      document.head.appendChild(s);
+    });
+    return ocrScript;
+  }
+
+  // 한글 낱말용(kor) + 숫자·단위용(eng) 두 가지로 읽어요
+  async function getWorkers() {
+    if (ocrWorkers) return ocrWorkers;
+    await loadOCR();
+    const opt = { logger: m => { if (ocrLogger) ocrLogger(m); } };
+    const kor = await Tesseract.createWorker('kor', 1, opt);
+    await kor.setParameters({ tessedit_pageseg_mode: '4' });
+    const eng = await Tesseract.createWorker('eng', 1, opt);
+    await eng.setParameters({ tessedit_pageseg_mode: '4', tessedit_char_whitelist: '0123456789.,mgMGlLkcaKCA% ' });
+    ocrWorkers = { kor, eng };
+    return ocrWorkers;
+  }
+
+  // 흑백 + 대비를 높여서 인식률 올리기
+  function prepImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const longSide = Math.max(img.naturalWidth, img.naturalHeight);
+        const scale = longSide > 2000 ? 2000 / longSide : longSide < 1200 ? 1200 / longSide : 1;
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale);
+        c.height = Math.round(img.naturalHeight * scale);
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const d = ctx.getImageData(0, 0, c.width, c.height);
+        const p = d.data;
+        for (let i = 0; i < p.length; i += 4) {
+          let g = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+          g = Math.max(0, Math.min(255, (g - 128) * 1.5 + 128));
+          p[i] = p[i + 1] = p[i + 2] = g;
+        }
+        ctx.putImageData(d, 0, 0);
+        resolve(c);
+      };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  // ---------- 읽은 글자에서 숫자 찾기 ----------
+  // 한글 줄에서 '당류·내용량·카페인'이 있는 줄을 찾고,
+  // 같은 높이의 숫자 줄(eng)에서 단위가 붙은 숫자를 가져와요.
+  const KEYS = {
+    sugar:    { re: /당\s*류/,                unit: /^(\d{1,3}(?:\.\d)?)\s*[gG9]/, max: 150 },
+    caffeine: { re: /카\s*페\s*인/,            unit: /^(\d{1,4}(?:\.\d)?)\s*[mM][gG9]/, max: 1000 },
+    volume:   { re: /내\s*용\s*량|용\s*량/,    unit: /^(\d{2,4})\s*[mM][lL1I]/, max: 3000 }
+  };
+
+  function numsWithUnits(text) {
+    const t = text.replace(/,/g, '.');
+    const out = [];
+    for (const m of t.matchAll(/\d+(?:\.\d+)?\s*[a-zA-Z%]*/g)) out.push(m[0]);
+    return out;
+  }
+
+  function overlap(a, b) {
+    const top = Math.max(a.y0, b.y0), bot = Math.min(a.y1, b.y1);
+    return Math.max(0, bot - top) / Math.max(1, Math.min(a.y1 - a.y0, b.y1 - b.y0));
+  }
+
+  // 단위를 잘못 읽은 경우(g→8, mg→08, ml→07) 바로잡기
+  function fixMisread(key, raw) {
+    const s = String(raw);
+    const v = +s;
+    if (v <= KEYS[key].max && !(key === 'caffeine' && /0[89]$/.test(s) && s.length >= 4)) return v;
+    const tails = key === 'sugar' ? [/[89]$/] : key === 'caffeine' ? [/0[89]$/, /[89]$/] : [/0[17]$/, /[17]$/];
+    for (const t of tails) {
+      if (t.test(s)) { const f = +s.replace(t, ''); if (f > 0 && f <= KEYS[key].max) return f; }
+    }
+    return null;
+  }
+
+  function parseLabel(korData, engData) {
+    const r = { volume: null, sugar: null, caffeine: null, per100: false };
+    const korText = (korData.text || '').replace(/\s+/g, ' ');
+    const korLines = korData.lines || [];
+    const engLines = engData.lines || [];
+    // '100ml당' 찾기: 한글 줄에서 100 뒤에 '당'(당류 제외)이 오거나, '영양정보' 줄과 같은 높이에 100ml가 있으면
+    r.per100 = /100\s*\S{0,3}\s*당(?!\s*류)/.test(korText);
+    const head = korLines.find(l => /영\s*양\s*정\s*보/.test(l.text));
+    if (!r.per100 && head) {
+      r.per100 = engLines.some(e => overlap(head.bbox, e.bbox) > 0.3 && /100\s*[mM][lL]/.test(e.text) && !/[1-9]\d{2,3}\s*[mM][lL]/.test(e.text.replace(/100\s*[mM][lL]/, '')));
+    }
+
+    for (const key of Object.keys(KEYS)) {
+      const k = KEYS[key];
+      const line = korLines.find(l => k.re.test(l.text));
+      if (!line) continue;
+      // 1) 같은 높이의 숫자 줄에서 단위가 붙은 숫자
+      let best = null, bestOv = 0.3;
+      for (const e of engLines) { const ov = overlap(line.bbox, e.bbox); if (ov > bestOv) { bestOv = ov; best = e; } }
+      if (best) {
+        for (const tok of numsWithUnits(best.text)) {
+          const m = tok.match(k.unit);
+          if (m && +m[1] > 0 && +m[1] <= k.max && !(key === 'volume' && +m[1] === 100 && r.per100)) { r[key] = +m[1]; break; }
+        }
+      }
+      // 2) 안 되면 한글 줄에서 키워드 뒤 숫자를 바로잡아 사용
+      if (r[key] === null) {
+        const after = line.text.split(k.re).slice(1).join(' ');
+        const m = after.match(/(\d+(?:[.,]\d)?)/);
+        if (m) r[key] = fixMisread(key, m[1].replace(',', '.'));
+      }
+    }
+    // 내용량을 못 찾았으면 'ml'이 붙은 큰 숫자(100ml당 제외)
+    if (r.volume === null) {
+      for (const e of engLines) for (const tok of numsWithUnits(e.text)) {
+        const m = tok.match(/^(\d{3,4})\s*[mM][lL]/);
+        if (m && +m[1] !== 100 && +m[1] <= 3000) { r.volume = +m[1]; break; }
+      }
+    }
+    return r;
+  }
+
+  async function runOCR() {
+    const token = ++ocrToken;
+    const box = document.getElementById('ocrStatus');
+    const msg = document.getElementById('ocrMsg');
+    const bar = document.getElementById('ocrBar');
+    box.hidden = false;
+    msg.textContent = ocrWorkers ? '🔍 사진 속 글자를 읽는 중…' : '🔍 글자 인식 도구를 준비하는 중… (처음 한 번만 조금 걸려요)';
+    bar.style.width = '5%';
+    ocrLogger = m => {
+      if (token !== ocrToken) return;
+      const p = m.progress || 0;
+      if (m.status === 'recognizing text') {
+        bar.style.width = (40 + p * 55) + '%';
+      } else {
+        bar.style.width = (5 + p * 35) + '%';
+      }
+    };
+    try {
+      const { kor, eng } = await getWorkers();
+      const canvas = await prepImage(photoURL);
+      if (token !== ocrToken) return;
+      msg.textContent = '🔍 사진 속 글자를 읽는 중…';
+      const korRes = await kor.recognize(canvas);
+      if (token !== ocrToken) return;
+      msg.textContent = '🔢 숫자를 한 번 더 꼼꼼히 읽는 중…';
+      const engRes = await eng.recognize(canvas);
+      if (token !== ocrToken) return;
+      const r = parseLabel(korRes.data, engRes.data);
+      fillField('volume', r.volume);
+      fillField('sugar', r.sugar);
+      if (!noCaf.checked) fillField('caffeine', r.caffeine);
+      setSeg('sugarBasis', r.per100 ? 'per100' : 'total');
+      const found = [r.volume, r.sugar, r.caffeine].filter(v => v !== null).length;
+      ocrLogger = null;
+      bar.style.width = '100%';
+      msg.innerHTML = '✅ 3개 중 <b>' + found + '개</b>를 찾았어요. 아래 칸이 사진 속 숫자와 같은지 확인해 주세요.' +
+        (r.per100 ? '<br>📏 \'100ml당\' 표시를 찾아서 당류 기준을 바꿔 두었어요.' : '');
+    } catch (e) {
+      if (token !== ocrToken) return;
+      bar.style.width = '0%';
+      msg.textContent = '😥 자동으로 읽지 못했어요. 인터넷 연결을 확인하거나, 사진을 보면서 직접 적어 주세요.';
+    }
+  }
+
+  function fillField(id, val) {
+    const el = document.getElementById(id);
+    const f = document.getElementById('flag-' + id);
+    el.classList.remove('auto', 'miss');
+    if (val !== null) {
+      el.value = val;
+      el.classList.add('auto');
+      f.className = 'flag auto';
+      f.textContent = '자동 입력 · 확인!';
+    } else {
+      el.value = '';
+      el.classList.add('miss');
+      f.className = 'flag miss';
+      f.textContent = id === 'caffeine' ? '못 찾았어요 · 표시 없으면 아래 체크' : '못 찾았어요 · 직접 입력';
+    }
+  }
+
+  function clearFlag(id) {
+    document.getElementById(id).classList.remove('auto', 'miss');
+    const f = document.getElementById('flag-' + id);
+    f.className = 'flag';
+    f.textContent = '';
+  }
+
+  // 학생이 고치면 '확인함'으로 바뀜
+  ['volume', 'sugar', 'caffeine'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      const el = document.getElementById(id);
+      if (el.classList.contains('auto') || el.classList.contains('miss')) {
+        el.classList.remove('auto', 'miss');
+        const f = document.getElementById('flag-' + id);
+        f.className = 'flag ok';
+        f.textContent = '확인함';
+      }
+    });
   });
 
   // ---------- 카페인 표시 없음 ----------
+  const CAF_LABEL_LIMIT = 0.15;  // 이 값(mg/ml) 이상이면 '고카페인 함유' 표시 의무
   const noCaf = document.getElementById('noCaf');
   const cafInput = document.getElementById('caffeine');
+  basis.ing = null;
   noCaf.addEventListener('change', () => {
     cafInput.disabled = noCaf.checked;
     if (noCaf.checked) cafInput.value = '';
+    clearFlag('caffeine');
+    document.getElementById('ingBox').hidden = !noCaf.checked;
   });
 
   // ---------- 결과 계산 ----------
@@ -414,17 +775,25 @@
 
     if (isNaN(sugar) || sugar < 0) { err.textContent = '당류 숫자를 적어 주세요. (없으면 0)'; return; }
     if (!noCaf.checked && (isNaN(caf) || caf < 0)) { err.textContent = '카페인 숫자를 적거나 "표시가 없어요"를 눌러 주세요.'; return; }
-    const needVolume = basis.sugarBasis === 'per100' || (!noCaf.checked && basis.cafBasis === 'per100');
-    if (needVolume && !(volume > 0)) { err.textContent = '100ml당으로 계산하려면 총 내용량(ml)이 필요해요.'; return; }
+    if (noCaf.checked && !basis.ing) { err.textContent = '원재료명에 커피·녹차·과라나·카페인이 있는지 골라 주세요.'; return; }
+    const needVolume = basis.sugarBasis === 'per100' || (!noCaf.checked && basis.cafBasis === 'per100') || (noCaf.checked && basis.ing === 'yes');
+    if (needVolume && !(volume > 0)) { err.textContent = '계산하려면 총 내용량(ml)이 필요해요.'; return; }
 
     if (basis.sugarBasis === 'per100') sugar = sugar * volume / 100;
-    if (basis.cafBasis === 'per100') caf = caf * volume / 100;
+    if (!noCaf.checked && basis.cafBasis === 'per100') caf = caf * volume / 100;
+
+    // 카페인 모드: label(표시된 양) / cap(표시 없음·원료 있음 → 최대치) / none / unsure
+    const mode = !noCaf.checked ? 'label' : basis.ing === 'yes' ? 'cap' : basis.ing === 'no' ? 'none' : 'unsure';
+    const cap = mode === 'cap' ? volume * CAF_LABEL_LIMIT : 0;
+    const shown = mode === 'label' ? caf : cap;
 
     const cubes = sugar / SUGAR_PER_CUBE;
-    const cups = caf / CAF_PER_CUP;
+    const cups = shown / CAF_PER_CUP;
     const sugarPct = Math.round(sugar / SUGAR_DAILY * 100);
     const cafLimit = weight * CAF_PER_KG;
-    const cafPct = Math.round(caf / cafLimit * 100);
+    const cafPct = Math.round(shown / cafLimit * 100);
+    lastCaf = Math.round(shown);
+    lastCafMode = mode;
 
     const name = document.getElementById('drinkName').value.trim();
     document.getElementById('rName').textContent = (name ? name : '이 음료') + ' 한 병에는';
@@ -440,16 +809,37 @@
     document.getElementById('rSugarPct').textContent = sugarPct + '%';
 
     // 카페인
-    document.getElementById('rCups').textContent = caf === 0 ? '표시 없음' : round1(cups) + '잔';
+    const sub = document.getElementById('rCafSub');
+    const big = document.getElementById('rCups');
     const cupBox = document.getElementById('cupBox');
     const fullCups = Math.min(Math.floor(cups), 10);
-    cupBox.innerHTML = '☕'.repeat(fullCups) + (cups - Math.floor(cups) >= 0.3 && fullCups < 10 ? '<span class="half">☕</span>' : '');
+    const cupIcons = '☕'.repeat(fullCups) + (cups - Math.floor(cups) >= 0.3 && fullCups < 10 ? '<span class="half">☕</span>' : '');
     document.getElementById('rCafLimitText').textContent = '하루 최대 권고량(' + Math.round(cafLimit) + 'mg) 중';
-    setBar('cafBar', cafPct);
-    document.getElementById('rCafPct').textContent = cafPct + '%';
+    if (mode === 'label') {
+      sub.textContent = '아메리카노로 바꾸면';
+      big.textContent = caf === 0 ? '0잔' : round1(cups) + '잔';
+      cupBox.innerHTML = cupIcons;
+      document.getElementById('rCafPct').textContent = cafPct + '%';
+    } else if (mode === 'cap') {
+      sub.innerHTML = '카페인이 들어 있어요. 양은 표시 기준 미만이라<br>많아야 이 정도예요';
+      big.textContent = Math.round(cap) + 'mg 미만';
+      cupBox.innerHTML = '<span class="max">' + (cupIcons || '☕') + '</span>';
+      document.getElementById('rCafPct').textContent = '최대 ' + cafPct + '%';
+    } else if (mode === 'none') {
+      sub.textContent = '원재료에 카페인 원료가 없어요';
+      big.textContent = '거의 없어요';
+      cupBox.innerHTML = '';
+      document.getElementById('rCafPct').textContent = '0%';
+    } else {
+      sub.textContent = '원재료명에서 커피·녹차·과라나를 찾아봐요';
+      big.textContent = '알 수 없어요';
+      cupBox.innerHTML = '';
+      document.getElementById('rCafPct').textContent = '-';
+    }
+    setBar('cafBar', mode === 'label' || mode === 'cap' ? cafPct : 0);
 
-    // 한마디
-    const top = Math.max(sugarPct, cafPct);
+    // 한마디 (최대치는 실제보다 크니 판단에서 빼요)
+    const top = Math.max(sugarPct, mode === 'label' ? cafPct : 0);
     let msg;
     if (top >= 100) msg = '😮 이거 하나로 하루 권장량을 넘었어요! 오늘 다른 단 음료는 쉬어 가면 어때요?';
     else if (top >= 50) msg = '🤔 하루 권장량의 절반이 넘어요. 자주 마신다면 한 번쯤 바꿔 볼 만해요.';
@@ -473,16 +863,157 @@
     ['drinkName', 'volume', 'sugar', 'caffeine'].forEach(id => document.getElementById(id).value = '');
     noCaf.checked = false;
     cafInput.disabled = false;
+    document.getElementById('ingBox').hidden = true;
+    document.querySelectorAll('#ingBox button').forEach(x => x.classList.remove('on'));
+    basis.ing = null;
     if (photoURL) URL.revokeObjectURL(photoURL);
     photoURL = null;
     document.getElementById('photoInput').value = '';
     document.getElementById('photoArea').innerHTML = '📷 아직 사진이 없어요';
-    document.getElementById('photoBtn').textContent = '사진 찍기';
+    document.getElementById('photoBtn').textContent = '📷 사진 찍기';
+    ['volume', 'sugar', 'caffeine'].forEach(clearFlag);
+    setSeg('sugarBasis', 'total');
+    setSeg('cafBasis', 'total');
+    ocrToken++;
+    document.getElementById('ocrStatus').hidden = true;
     go('scan');
   }
 
+  // ---------- ② 몸속 카페인 따라가기 ----------
+  const HALF_LIFE = 5;         // 카페인 반감기(시간)
+  const SAFE_AT_BED = 30;      // 잠잘 때 이 정도(mg) 아래면 '괜찮은 편'으로 안내
+  let lastCaf = 0, lastCafMode = 'label';
+  let bedHour = 23;
+
+  const tDose = document.getElementById('tDose');
+  const tDrink = document.getElementById('tDrink');
+
   function nextStep() {
-    alert('② 몸속 카페인 따라가기는 준비 중입니다! 😊');
+    const note = document.getElementById('tDoseNote');
+    if (lastCaf > 0 && lastCafMode === 'cap') {
+      tDose.value = lastCaf;
+      note.textContent = '표시는 없지만 원재료에 카페인 원료가 있어서, 최대치(' + lastCaf + 'mg)로 실험해요. 실제로는 이보다 적어요.';
+    } else if (lastCaf > 0) {
+      tDose.value = lastCaf;
+      note.textContent = '① 단계에서 확인한 음료의 카페인이에요. 바꿔서 실험해 봐도 돼요.';
+    } else {
+      tDose.value = 100;
+      note.textContent = (lastCafMode === 'none' ? '확인한 음료에는 카페인이 거의 없어요! ' : '확인한 음료의 카페인 양을 알 수 없어서 ') + '아메리카노 1잔(100mg)으로 실험해 볼게요.';
+    }
+    go('track');
+    drawTrack();
+  }
+
+  // 시각 표시: h는 0~48 (24 이상은 다음 날)
+  function fmtTime(h) {
+    const hh = ((h % 24) + 24) % 24;
+    const H = Math.floor(hh), M = Math.round((hh - H) * 60);
+    const ap = H < 12 ? '오전' : '오후';
+    const h12 = H % 12 === 0 ? 12 : H % 12;
+    return ap + ' ' + h12 + ':' + String(M).padStart(2, '0');
+  }
+  function shortTime(h) {
+    const H = Math.floor(((h % 24) + 24) % 24);
+    return H + '시';
+  }
+  const left = (dose, hours) => dose * Math.pow(0.5, hours / HALF_LIFE);
+  const fmtMg = n => (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)) + 'mg';
+
+  tDrink.addEventListener('input', () => { syncQuick(); drawTrack(); });
+  tDose.addEventListener('input', drawTrack);
+  document.querySelectorAll('#tQuick button').forEach(b => b.addEventListener('click', () => {
+    tDrink.value = b.dataset.v; syncQuick(); drawTrack();
+  }));
+  document.querySelectorAll('#tBed button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#tBed button').forEach(x => x.classList.toggle('on', x === b));
+    bedHour = +b.dataset.v; drawTrack();
+  }));
+  function syncQuick() {
+    document.querySelectorAll('#tQuick button').forEach(x => x.classList.toggle('on', x.dataset.v === tDrink.value));
+  }
+
+  function drawTrack() {
+    const dose = Math.max(0, parseFloat(tDose.value) || 0);
+    const drink = tDrink.value / 2;                 // 6 ~ 23.5시
+    let bed = bedHour; if (bed <= drink) bed += 24;
+    const morning = 31;                             // 다음 날 오전 7시
+    const end = Math.max(morning, drink + 12);
+    document.getElementById('tDrinkLabel').textContent = fmtTime(drink);
+
+    const atBed = left(dose, bed - drink);
+    const atMorning = left(dose, morning - drink);
+
+    // 그래프
+    const W = 360, H = 240, L = 44, R = 12, T = 28, B = 34;
+    const x = h => L + (h - drink) / (end - drink) * (W - L - R);
+    const yMax = Math.max(dose, 10);
+    const y = v => T + (1 - v / yMax) * (H - T - B);
+    let d = '';
+    for (let i = 0; i <= 80; i++) {
+      const h = drink + (end - drink) * i / 80;
+      d += (i ? 'L' : 'M') + x(h).toFixed(1) + ' ' + y(left(dose, h - drink)).toFixed(1);
+    }
+    const area = d + 'L' + x(end) + ' ' + y(0) + 'L' + x(drink) + ' ' + y(0) + 'Z';
+
+    // 밤(잠자는 시간) 음영
+    const nightStart = Math.max(bed, drink), nightEnd = Math.min(end, morning);
+    let svg = '';
+    if (nightEnd > nightStart) {
+      svg += '<rect x="' + x(nightStart) + '" y="' + T + '" width="' + (x(nightEnd) - x(nightStart)) + '" height="' + (H - T - B) + '" fill="var(--soft)"/>';
+      svg += '<text x="' + ((x(nightStart) + x(nightEnd)) / 2) + '" y="' + (T + 14) + '" text-anchor="middle" font-size="11" fill="var(--sub)">🌙 자는 시간</text>';
+    }
+    // y축 눈금
+    [0, 0.5, 1].forEach(f => {
+      const v = yMax * f;
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)" stroke-width="1"/>';
+      svg += '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--sub)">' + Math.round(v) + '</text>';
+    });
+    svg += '<text x="' + (L - 6) + '" y="' + (T - 14) + '" text-anchor="end" font-size="10" fill="var(--sub)">(mg)</text>';
+    // x축 눈금 (3시간 간격)
+    for (let h = Math.ceil(drink / 3) * 3; h <= end; h += 3) {
+      svg += '<text x="' + x(h) + '" y="' + (H - B + 18) + '" text-anchor="middle" font-size="11" fill="var(--sub)">' + (shortTime(h) === '0시' ? '자정' : shortTime(h)) + '</text>';
+    }
+    // 30mg 기준선
+    if (SAFE_AT_BED < yMax) {
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(SAFE_AT_BED) + '" y2="' + y(SAFE_AT_BED) + '" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>';
+      svg += '<text x="' + (W - R) + '" y="' + (y(SAFE_AT_BED) - 5) + '" text-anchor="end" font-size="10.5" fill="var(--ok)" stroke="var(--card)" stroke-width="4" paint-order="stroke">콜라 1캔 ≈ 30mg</text>';
+    }
+    // 곡선
+    svg += '<path d="' + area + '" fill="var(--caffeine)" opacity="0.15"/>';
+    svg += '<path d="' + d + '" fill="none" stroke="var(--caffeine)" stroke-width="3" stroke-linejoin="round"/>';
+    // 잠자리 표시
+    if (bed <= end) {
+      svg += '<line x1="' + x(bed) + '" x2="' + x(bed) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--btn)" stroke-width="2"/>';
+      svg += '<circle cx="' + x(bed) + '" cy="' + y(atBed) + '" r="6" fill="var(--btn)" stroke="var(--card)" stroke-width="2"/>';
+      const lx = Math.min(x(bed) + 8, W - R - 70);
+      const ly = y(atBed) < T + 40 ? y(atBed) + 22 : y(atBed) - 10;
+      svg += '<text x="' + lx + '" y="' + ly + '" font-size="12.5" font-weight="700" fill="var(--btn)" stroke="var(--card)" stroke-width="4" paint-order="stroke">잘 때 ' + fmtMg(atBed) + '</text>';
+    }
+    document.getElementById('chart').innerHTML = svg;
+
+    // 숫자 + 한마디
+    document.getElementById('tBedLeft').textContent = fmtMg(atBed);
+    document.getElementById('tMorning').textContent = fmtMg(atMorning);
+    const pct = dose ? Math.round(atBed / dose * 100) : 0;
+    let msg;
+    if (dose === 0) msg = '카페인 양을 적으면 그래프가 그려져요.';
+    else if (atBed >= 60) msg = '😮 잠자리에 들 때도 처음의 ' + pct + '%가 남아 있어요. 자기 직전에 커피를 반 잔 넘게 마신 것과 비슷해서 잠들기 어려울 수 있어요.';
+    else if (atBed >= SAFE_AT_BED) msg = '🤔 잘 때 콜라 한 캔 정도의 카페인이 남아 있어요. 잠이 얕아지거나 늦게 잠들 수 있어요.';
+    else if (atBed >= 10) msg = '🙂 잘 때는 조금만 남아요. 그래도 예민한 사람은 영향을 받을 수 있어요.';
+    else msg = '😴 잠자리에 들 때는 거의 다 빠져나갔어요.';
+    document.getElementById('tMsg').textContent = msg;
+
+    // 몇 시 전에 마시면 괜찮을까
+    const dl = document.getElementById('tDeadline');
+    if (dose <= SAFE_AT_BED) {
+      dl.innerHTML = '이 정도 양은 언제 마셔도 잘 때 30mg 아래예요.';
+    } else {
+      const need = HALF_LIFE * Math.log2(dose / SAFE_AT_BED);
+      const latest = bedHour - need;
+      dl.innerHTML = latest < 6
+        ? '⏰ 이 양은 <b>아침 일찍 마셔도</b> 잘 때 30mg 넘게 남아요. 양을 줄이는 게 좋아요.'
+        : '⏰ 이 음료는 <b>' + fmtTime(latest) + ' 전</b>에 마셔야<br>잘 때 콜라 한 캔(30mg) 아래로 줄어요.';
+    }
   }
 </script>
 </body>
