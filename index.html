@@ -239,6 +239,59 @@
   .stat b { font-size: 20px; }
   .deadline { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 2px dashed var(--btn); font-size: 15px; text-align: center; }
 
+  /* ② 탭 + 당 */
+  .tabs { display: flex; gap: 6px; background: var(--card); padding: 6px; border-radius: 16px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+  .tabs button { flex: 1; padding: 12px 6px; border-radius: 12px; font-size: 16px; font-weight: 700; background: transparent; color: var(--sub); }
+  .tabs button.on { background: var(--btn); color: #fff; }
+  #tabSugar[hidden], #tabCaf[hidden] { display: none; }
+  #gChart { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 14px; justify-content: center; font-size: 13px; color: var(--sub); margin: 4px 0 10px; }
+  .legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .legend i.dash { background: repeating-linear-gradient(90deg, var(--ok) 0 5px, transparent 5px 8px); }
+  .phases { margin: 0 0 8px 20px; font-size: 14.5px; }
+  .phases li { margin-bottom: 6px; }
+  #sipSeg button { line-height: 1.35; padding: 8px 4px; }
+  .tooth { margin-top: 14px; }
+  .tooth-bar { position: relative; height: 30px; border-radius: 10px; background: var(--line); overflow: hidden; }
+  .tooth-bar span { position: absolute; top: 0; bottom: 0; background: var(--high); opacity: 0.85; transition: left 0.5s, width 0.5s; }
+  .tooth-bar span.sip { background: var(--text); opacity: 0.9; width: 2px; }
+  .tooth-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--sub); margin-top: 4px; }
+
+  /* ③ 대신 마실 것 찾기 */
+  .reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .reasons button {
+    padding: 14px 8px; border-radius: 14px; font-size: 15px; font-weight: 700;
+    background: var(--bg); color: var(--text); border: 2px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .reasons button span { font-size: 28px; }
+  .reasons button.on { border-color: var(--btn); background: var(--soft); color: var(--btn); }
+  .fact { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 14.5px; }
+  .fact[hidden] { display: none; }
+  .reel {
+    height: 132px; border-radius: 18px; border: 3px solid var(--btn); background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 10px; margin-bottom: 12px; overflow: hidden;
+  }
+  .reel .emo { font-size: 44px; line-height: 1.1; }
+  .reel .nm { font-size: 20px; font-weight: 800; margin-top: 4px; }
+  .reel.spin .emo, .reel.spin .nm { filter: blur(1px); opacity: 0.7; }
+  .reel.done { animation: pop 0.35s ease; }
+  @keyframes pop { 0% { transform: scale(0.95); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  .why { font-size: 15px; text-align: center; margin-bottom: 4px; }
+  .mission { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 2px dashed var(--ok); font-size: 14.5px; text-align: center; }
+  .mission[hidden], .why:empty { display: none; }
+  .btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+  .promise-card {
+    border-radius: 20px; padding: 24px 20px; text-align: center; color: #fff;
+    background: linear-gradient(135deg, #ff7a59, #ff8fab);
+    box-shadow: 0 10px 24px rgba(255,122,89,0.35);
+  }
+  .promise-card .pt { font-size: 14px; opacity: 0.9; }
+  .promise-card .pm { font-size: 22px; font-weight: 800; line-height: 1.45; margin: 12px 0; }
+  .promise-card .pm u { text-decoration: none; background: rgba(255,255,255,0.25); padding: 0 6px; border-radius: 6px; }
+  .promise-card .pd { font-size: 13px; opacity: 0.9; }
+
   /* 결과 */
   .result-title { text-align: center; }
   .big { font-size: 40px; font-weight: 800; line-height: 1.2; margin: 6px 0; }
@@ -430,7 +483,7 @@
   · 당류 권장량은 하루 50g(WHO 권고: 하루 열량의 10% 미만), 청소년 카페인 최대 권고량은 몸무게 1kg당 2.5mg(식품의약품안전처) 기준이에요.</p>
 
   <div style="margin-top:18px">
-    <button class="btn" type="button" onclick="nextStep()">② 몸속 카페인 따라가기 →</button>
+    <button class="btn" type="button" onclick="nextStep()">② 몸속 변화 따라가기 →</button>
     <button class="btn ghost" type="button" onclick="resetScan()">다른 음료 확인하기</button>
   </div>
 </section>
@@ -438,8 +491,13 @@
 <!-- ========== 2. 몸속 카페인 따라가기 ========== -->
 <section class="screen" id="track">
   <button class="back" type="button" onclick="go('result')">← 음료 결과로</button>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabBtnCaf" class="on" onclick="showTab('caf')">☕ 카페인</button>
+    <button type="button" role="tab" id="tabBtnSugar" onclick="showTab('sugar')">🍬 당</button>
+  </div>
+  <div id="tabCaf">
   <div class="card">
-    <span class="step-tag">② 몸속 카페인 따라가기</span>
+    <span class="step-tag">② 몸속 변화 따라가기</span>
     <h2>마신 카페인은 언제 빠져나갈까?</h2>
     <p class="desc">카페인은 몸에 들어오면 약 5시간마다 절반씩 줄어들어요. 마신 시각을 바꿔 보며 잠잘 때 얼마나 남는지 확인해요.</p>
 
@@ -485,8 +543,121 @@
     <p class="note">· 반감기(절반으로 줄어드는 시간)를 5시간으로 계산했어요. 실제로는 사람마다 약 3~7시간으로 달라요.<br>
     · 콜라 1캔(355ml)에는 카페인이 약 30mg 들어 있어요.</p>
   </div>
+  </div>
 
-  <button class="btn" type="button" onclick="alert('③ 대신 마실 것 찾기는 준비 중입니다! 😊')">③ 대신 마실 것 찾기 →</button>
+  <div id="tabSugar" hidden>
+  <div class="card">
+    <span class="step-tag">② 몸속 변화 따라가기</span>
+    <h2>단 음료를 마시면 몸에서는?</h2>
+    <div class="field" style="margin-bottom:0">
+      <label for="sDose">마신 당류 양</label>
+      <div class="dose-row"><input type="number" id="sDose" inputmode="decimal" min="0"><span class="unit">g</span></div>
+      <p class="note" id="sDoseNote" style="margin-top:6px"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📈 혈당이 오르락내리락</h3>
+    <p class="desc" style="margin-bottom:6px">음료 속 당은 씹을 필요가 없어서 아주 빨리 흡수돼요.</p>
+    <svg id="gChart" viewBox="0 0 360 230" role="img" aria-label="단 음료와 과일을 먹었을 때 혈당 변화를 비교한 개념 그래프"></svg>
+    <div class="legend"><span><i style="background:var(--sugar)"></i>단 음료</span><span><i class="dash"></i>과일 한 조각</span></div>
+    <ol class="phases">
+      <li><b>0~30분 · 혈당 쑥!</b> 당이 핏속으로 빠르게 들어와요.</li>
+      <li><b>30분~1시간 · 반짝 기운</b> 몸이 인슐린을 내보내 혈당을 급히 낮춰요.</li>
+      <li><b>1~2시간 · 뚝 떨어짐</b> 피곤하고 금방 또 배고픈 느낌이 들 수 있어요. 그래서 또 단 게 당기기도 해요.</li>
+    </ol>
+    <p class="note">· 혈당이 움직이는 모양을 보여 주는 개념 그림이에요. 실제 수치는 사람과 상황마다 달라요.<br>
+    · 과일은 식이섬유가 있어서 당이 천천히 흡수돼요.</p>
+  </div>
+
+  <div class="card">
+    <h3>🦷 이가 공격받는 시간</h3>
+    <p class="desc" style="margin-bottom:10px">당을 먹으면 입속 세균이 산을 만들어요. 한 모금마다 약 30분 동안 이가 공격받아요.</p>
+    <div class="seg" id="sipSeg">
+      <button type="button" data-v="5" class="on">5분 만에<br>다 마시기</button>
+      <button type="button" data-v="30">30분 동안<br>마시기</button>
+      <button type="button" data-v="60">1시간 동안<br>홀짝이기</button>
+    </div>
+    <div class="tooth">
+      <div class="tooth-bar" id="toothBar"></div>
+      <div class="tooth-axis"><span>0</span><span>30분</span><span>1시간</span><span>1시간 30분</span><span>2시간</span></div>
+    </div>
+    <p class="big center" id="toothMin" style="color:var(--high);font-size:34px">35분</p>
+    <p class="center" id="toothMsg"></p>
+    <div class="mission" style="margin-top:12px">💡 마신 뒤 <b>물로 입 헹구기</b>만 해도 공격 시간이 줄어요.</div>
+  </div>
+
+  <div class="card">
+    <h3>📅 매일 마시면?</h3>
+    <div class="seg" id="freqSeg">
+      <button type="button" data-v="7" class="on">매일</button>
+      <button type="button" data-v="3">일주일에 3번</button>
+      <button type="button" data-v="1">일주일에 1번</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>한 달 동안 각설탕</small><b id="sMonth">0개</b></div>
+      <div class="stat"><small>1년 동안 각설탕</small><b id="sYear">0개</b></div>
+    </div>
+    <div class="msg" id="sYearMsg"></div>
+    <p class="note">· 한 달은 30일, 1년은 52주로 계산했어요. 각설탕 1개 = 당류 약 3g<br>
+    · 단 음료를 자주 마시면 충치·비만·지방간·당뇨 위험이 커질 수 있어요.</p>
+  </div>
+  </div>
+
+  <button class="btn" type="button" onclick="openSwap()">③ 대신 마실 것 찾기 →</button>
+</section>
+
+<!-- ========== 3. 대신 마실 것 찾기 ========== -->
+<section class="screen" id="swap">
+  <button class="back" type="button" onclick="go('track')">← 몸속 변화로</button>
+  <div class="card">
+    <span class="step-tag">③ 대신 마실 것 찾기</span>
+    <h2>나는 왜 그 음료가 마시고 싶을까?</h2>
+    <p class="desc">이유를 먼저 알면 더 좋은 방법을 찾을 수 있어요. 가장 가까운 이유를 골라요.</p>
+    <div class="reasons" id="reasons"></div>
+    <div class="fact" id="fact" hidden></div>
+  </div>
+
+  <div class="card">
+    <h3>🎰 대신 해 볼 것 뽑기</h3>
+    <div class="reel" id="reel"><div class="emo">❓</div><div class="nm">이유를 먼저 골라요</div></div>
+    <p class="why" id="why"></p>
+    <div class="mission" id="mission" hidden></div>
+    <button class="btn" type="button" id="spinBtn" onclick="spin()" disabled style="margin-top:12px">돌리기</button>
+  </div>
+
+  <div class="card">
+    <h3>✍️ 이번 주 나의 약속</h3>
+    <div class="field">
+      <label for="pDrink">줄일 음료</label>
+      <input type="text" id="pDrink" placeholder="예: 에너지드링크">
+    </div>
+    <div class="field">
+      <label>언제</label>
+      <div class="seg" data-target="pWhen" style="flex-wrap:wrap">
+        <button type="button" data-v="등교 전에">등교 전</button>
+        <button type="button" data-v="쉬는 시간에">쉬는 시간</button>
+        <button type="button" data-v="하교 후에">하교 후</button>
+        <button type="button" data-v="공부할 때">공부할 때</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="pInstead">대신 할 것</label>
+      <input type="text" id="pInstead" placeholder="룰렛 결과가 들어가요. 직접 써도 돼요">
+    </div>
+    <p class="error" id="pError" role="alert"></p>
+    <button class="btn" type="button" onclick="makePromise()">약속 카드 만들기</button>
+  </div>
+
+  <div id="promiseWrap" hidden>
+    <div class="promise-card" id="promiseCard">
+      <div class="pt">🤝 이번 주 나의 약속</div>
+      <div class="pm" id="pMsg"></div>
+      <div class="pd" id="pDate"></div>
+    </div>
+    <p class="note center" style="margin:10px 0 16px">📸 화면을 캡처해서 간직해요. 다음 시간에 지켰는지 확인해 봐요!</p>
+    <button class="btn ghost" type="button" onclick="restartAll()">처음부터 다시 하기</button>
+  </div>
 </section>
 
 <script>
@@ -793,6 +964,7 @@
     const cafLimit = weight * CAF_PER_KG;
     const cafPct = Math.round(shown / cafLimit * 100);
     lastCaf = Math.round(shown);
+    lastSugar = round1(sugar);
     lastCafMode = mode;
 
     const name = document.getElementById('drinkName').value.trim();
@@ -882,7 +1054,7 @@
   // ---------- ② 몸속 카페인 따라가기 ----------
   const HALF_LIFE = 5;         // 카페인 반감기(시간)
   const SAFE_AT_BED = 30;      // 잠잘 때 이 정도(mg) 아래면 '괜찮은 편'으로 안내
-  let lastCaf = 0, lastCafMode = 'label';
+  let lastCaf = 0, lastCafMode = 'label', lastSugar = 0;
   let bedHour = 23;
 
   const tDose = document.getElementById('tDose');
@@ -900,8 +1072,17 @@
       tDose.value = 100;
       note.textContent = (lastCafMode === 'none' ? '확인한 음료에는 카페인이 거의 없어요! ' : '확인한 음료의 카페인 양을 알 수 없어서 ') + '아메리카노 1잔(100mg)으로 실험해 볼게요.';
     }
+    if (lastSugar > 0) {
+      sDose.value = lastSugar;
+      document.getElementById('sDoseNote').textContent = '① 단계에서 확인한 음료의 당류예요. 각설탕 약 ' + round1(lastSugar / SUGAR_PER_CUBE) + '개예요.';
+    } else {
+      sDose.value = 40;
+      document.getElementById('sDoseNote').textContent = '확인한 음료에 당류가 없어서, 에너지드링크 한 캔 정도(40g)로 실험해 볼게요.';
+    }
+    showTab(lastCafMode === 'label' || lastCafMode === 'cap' || lastSugar === 0 ? 'caf' : 'sugar');
     go('track');
     drawTrack();
+    drawSugar();
   }
 
   // 시각 표시: h는 0~48 (24 이상은 다음 날)
@@ -1015,6 +1196,254 @@
         : '⏰ 이 음료는 <b>' + fmtTime(latest) + ' 전</b>에 마셔야<br>잘 때 콜라 한 캔(30mg) 아래로 줄어요.';
     }
   }
+  // ---------- ② 당 탭 ----------
+  const TOOTH_ATTACK = 30;   // 한 모금 뒤 이가 산에 공격받는 시간(분)
+  const SIP_EVERY = 10;      // 홀짝일 때 몇 분마다 한 모금
+  const sDose = document.getElementById('sDose');
+  let sipMin = 5, freq = 7;
+
+  function showTab(t) {
+    document.getElementById('tabCaf').hidden = t !== 'caf';
+    document.getElementById('tabSugar').hidden = t !== 'sugar';
+    document.getElementById('tabBtnCaf').classList.toggle('on', t === 'caf');
+    document.getElementById('tabBtnSugar').classList.toggle('on', t === 'sugar');
+    document.getElementById('tabBtnCaf').setAttribute('aria-selected', t === 'caf');
+    document.getElementById('tabBtnSugar').setAttribute('aria-selected', t === 'sugar');
+    if (t === 'sugar') drawSugar();
+  }
+
+  function bindSeg(id, fn) {
+    document.querySelectorAll('#' + id + ' button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b));
+      fn(+b.dataset.v); drawSugar();
+    }));
+  }
+  bindSeg('sipSeg', v => sipMin = v);
+  bindSeg('freqSeg', v => freq = v);
+  sDose.addEventListener('input', drawSugar);
+
+  function drawSugar() {
+    const g = Math.max(0, parseFloat(sDose.value) || 0);
+
+    // ① 혈당 개념 그래프 (양이 많을수록 봉우리가 높게, 최대치는 제한)
+    const W = 360, H = 230, L = 14, R = 14, T = 18, B = 34;
+    const x = m => L + m / 150 * (W - L - R);
+    const base = H - B - 50;                   // 평소 혈당 높이
+    const amp = Math.min(1, 0.35 + g / 60);    // 양에 따른 봉우리 크기(개념)
+    const yv = v => base - v * (base - T - 24);     // v: -0.3 ~ 1
+    const drinkCurve = m => {                  // 빠르게 오르고, 떨어져서 평소보다 살짝 아래로
+      const up = Math.exp(-Math.pow((m - 35) / 18, 2));
+      const dip = -0.28 * Math.exp(-Math.pow((m - 95) / 22, 2));
+      return amp * up + amp * dip;
+    };
+    const fruitCurve = m => 0.32 * Math.exp(-Math.pow((m - 50) / 32, 2));
+    const path = f => { let d = ''; for (let m = 0; m <= 150; m += 2) d += (m ? 'L' : 'M') + x(m).toFixed(1) + ' ' + yv(f(m)).toFixed(1); return d; };
+    let svg = '';
+    // 구간 배경
+    [[0, 30, '혈당 쑥!'], [30, 60, '반짝 기운'], [60, 120, '뚝 떨어짐']].forEach(([a, b2, t], i) => {
+      svg += '<rect x="' + x(a) + '" y="' + T + '" width="' + (x(b2) - x(a)) + '" height="' + (H - T - B) + '" fill="var(--soft)" opacity="' + (i % 2 ? 0.5 : 1) + '"/>';
+      svg += '<text x="' + ((x(a) + x(b2)) / 2) + '" y="' + (T + 14) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--sub)">' + t + '</text>';
+    });
+    svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + base + '" y2="' + base + '" stroke="var(--sub)" stroke-width="1" stroke-dasharray="3 4"/>';
+    svg += '<text x="' + (W - R) + '" y="' + (base + 14) + '" text-anchor="end" font-size="10.5" fill="var(--sub)">평소 혈당</text>';
+    svg += '<path d="' + path(fruitCurve) + '" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 4"/>';
+    svg += '<path d="' + path(drinkCurve) + '" fill="none" stroke="var(--sugar)" stroke-width="3.5" stroke-linejoin="round"/>';
+    const dipY = yv(drinkCurve(95));
+    svg += '<text x="' + x(95) + '" y="' + (dipY + 20) + '" text-anchor="middle" font-size="12" font-weight="700" fill="var(--sugar)" stroke="var(--card)" stroke-width="4" paint-order="stroke">😩 피곤·배고픔</text>';
+    [0, 30, 60, 90, 120, 150].forEach(m => {
+      svg += '<text x="' + x(m) + '" y="' + (H - B + 18) + '" text-anchor="' + (m === 0 ? 'start' : m === 150 ? 'end' : 'middle') + '" font-size="11" fill="var(--sub)">' + (m === 0 ? '0분' : m < 60 ? m + '분' : (m / 60) + '시간') + '</text>';
+    });
+    document.getElementById('gChart').innerHTML = svg;
+
+    // ② 이가 공격받는 시간
+    const sips = [];
+    if (sipMin <= 5) sips.push(0); else for (let t = 0; t <= sipMin; t += SIP_EVERY) sips.push(t);
+    const attack = (sips[sips.length - 1] || 0) + TOOTH_ATTACK + (sipMin <= 5 ? sipMin : 0);
+    const pct = m => Math.min(100, m / 120 * 100);
+    let bar = '<span style="left:0;width:' + pct(attack) + '%"></span>';
+    sips.forEach(t => bar += '<span class="sip" style="left:' + pct(t) + '%"></span>');
+    document.getElementById('toothBar').innerHTML = bar;
+    const hh = Math.floor(attack / 60), mm = attack % 60;
+    document.getElementById('toothMin').textContent = (hh ? hh + '시간 ' : '') + (mm ? mm + '분' : '');
+    document.getElementById('toothMsg').innerHTML = g === 0 ? '당이 없으면 이 공격도 거의 없어요.' :
+      sipMin <= 5 ? '한 번에 마시면 공격 시간이 가장 짧아요.' :
+      '오래 나눠 마실수록 이가 쉴 틈이 없어요. (' + SIP_EVERY + '분마다 한 모금 기준)';
+
+    // ③ 매일 마시면?
+    const cube = g / SUGAR_PER_CUBE;
+    const month = cube * freq * 30 / 7;
+    const year = cube * freq * 52;
+    const kg = g * freq * 52 / 1000;
+    document.getElementById('sMonth').textContent = Math.round(month).toLocaleString() + '개';
+    document.getElementById('sYear').textContent = Math.round(year).toLocaleString() + '개';
+    document.getElementById('sYearMsg').innerHTML = g === 0 ? '당이 없는 음료예요! 👍' :
+      '1년이면 설탕 <b>' + round1(kg) + 'kg</b>! ' + (kg >= 1 ? '1kg 설탕 봉지 <b>' + Math.round(kg) + '봉지</b>와 같아요.' : '작은 설탕 봉지 하나쯤이에요.');
+  }
+
+  // ---------- ③ 대신 마실 것 찾기 ----------
+  // 이유별 대안 목록 (여기서 고치거나 추가하면 돼요)
+  const SWAPS = {
+    sleepy: { emo: '😪', label: '졸려요',
+      fact: '카페인은 졸음을 없애는 게 아니라 잠깐 가려 줄 뿐이에요. 몸속에 쌓인 피곤함은 그대로라서, 진짜 해결은 잠이에요.',
+      items: [
+        ['🚰', '찬물로 세수하기', '차가운 물이 얼굴에 닿으면 몸이 깜짝 놀라 정신이 들어요.', '지금 바로 세수하고 오기!'],
+        ['🙆', '1분 스트레칭', '몸을 움직이면 피가 잘 돌아서 머리가 맑아져요.', '두 팔 쭉 뻗고 기지개 10초 × 3번'],
+        ['🌤️', '햇빛 받으며 걷기', '햇빛은 몸에게 “지금은 깨어 있을 시간”이라고 알려 줘요.', '쉬는 시간에 운동장 한 바퀴'],
+        ['🪜', '계단 오르내리기', '짧은 운동만으로도 잠이 확 깨요.', '계단 한 층 오르내리기 2번'],
+        ['🛏️', '오늘 밤 30분 일찍 자기', '내일 졸리지 않게 하는 가장 확실한 방법이에요.', '오늘 잘 시각 정하고 알람 맞추기']
+      ] },
+    thirsty: { emo: '💧', label: '목말라요',
+      fact: '목마를 때 단 음료를 마시면 당은 늘고 갈증은 금방 다시 와요. 목마를 땐 물이 제일 빨라요.',
+      items: [
+        ['🥛', '시원한 물 한 컵', '갈증을 가장 빠르고 깔끔하게 풀어 줘요.', '물병 채워서 책상에 두기'],
+        ['🍵', '보리차·옥수수수염차', '고소하고 카페인도 당도 없어요.', '편의점에서 무가당 차 찾아보기'],
+        ['🫧', '무가당 탄산수', '톡 쏘는 맛은 그대로, 당은 0g이에요.', '원재료명에 설탕·과당이 없는지 확인'],
+        ['🍋', '레몬·오이 넣은 물', '은은한 맛이 나서 물이 덜 심심해요.', '물병에 레몬 한 조각 넣어 보기']
+      ] },
+    sweet: { emo: '🍬', label: '단 게 당겨요',
+      fact: '“제로” 콜라는 당은 0g이지만 카페인은 그대로 들어 있어요. 제로 음료도 원재료명을 확인해요!',
+      items: [
+        ['🍊', '과일 한 조각', '단맛과 함께 비타민·식이섬유도 챙겨요.', '귤이나 바나나 하나 챙기기'],
+        ['🥜', '견과류 한 줌', '오래 든든해서 단 게 덜 당겨요.', '아몬드 10알 정도 먹어 보기'],
+        ['🥣', '무가당 요거트', '부드럽고 새콤달콤해요. 과일을 넣으면 더 좋아요.', '‘무가당’ 글자 찾아보기'],
+        ['🫧', '탄산수 + 과일 조각', '달콤한 음료 느낌을 당 없이 낼 수 있어요.', '탄산수에 과일 몇 조각 넣기']
+      ] },
+    stress: { emo: '😤', label: '스트레스 받아요',
+      fact: '단 음료를 마시면 잠깐 기분이 좋아지지만 금방 다시 처질 수 있어요. 기분을 바꾸는 다른 방법도 많아요.',
+      items: [
+        ['🎧', '좋아하는 노래 한 곡', '노래 한 곡이면 기분이 꽤 바뀌어요.', '지금 가장 듣고 싶은 노래 틀기'],
+        ['🌬️', '4초 숨쉬기', '천천히 숨 쉬면 몸이 차분해져요.', '4초 들이쉬고 4초 내쉬기 × 5번'],
+        ['💬', '친구랑 5분 수다', '털어놓기만 해도 마음이 가벼워져요.', '쉬는 시간에 친구에게 말 걸기'],
+        ['🚶', '바깥 공기 마시며 걷기', '자리를 바꾸면 생각도 바뀌어요.', '5분 산책하고 오기']
+      ] },
+    study: { emo: '📚', label: '공부·집중해야 해요',
+      fact: '몸에 물이 조금만 부족해도 집중력이 떨어질 수 있어요. 카페인보다 먼저 물과 휴식을 챙겨요.',
+      items: [
+        ['⏱️', '25분 공부 + 5분 쉬기', '짧게 끊어 하면 오래 집중할 수 있어요.', '타이머 25분 맞추고 시작!'],
+        ['🥛', '물 한 컵 먼저', '머리가 멍할 땐 목이 마른 걸 수도 있어요.', '공부 시작 전 물 한 컵'],
+        ['📵', '휴대폰 멀리 두기', '알림만 줄여도 집중이 훨씬 잘 돼요.', '휴대폰을 가방 속에 넣기'],
+        ['🧍', '일어서서 공부하기', '자세를 바꾸면 졸음이 달아나요.', '10분만 서서 읽어 보기']
+      ] },
+    habit: { emo: '🙃', label: '그냥 습관이에요',
+      fact: '습관은 “언제·어디서”를 바꾸면 쉽게 바뀌어요. 한 번에 끊기보다 조금씩 줄여도 충분해요.',
+      items: [
+        ['🧴', '내 물병 들고 다니기', '손에 물이 있으면 음료를 덜 사게 돼요.', '내일 물병 챙기기'],
+        ['💰', '한 달 음료값 계산하기', '모아 보면 생각보다 큰돈이에요.', '이번 주 음료값 적어 보기'],
+        ['📏', '작은 사이즈로 바꾸기', '같은 음료라도 양을 줄이면 당·카페인도 줄어요.', '다음엔 작은 크기 고르기'],
+        ['🤝', '친구와 제로 챌린지', '함께하면 훨씬 오래 지킬 수 있어요.', '친구 한 명과 3일 도전 약속']
+      ] }
+  };
+
+  let swapReason = null, spinning = false, lastPick = -1;
+
+  function openSwap() {
+    const name = document.getElementById('drinkName').value.trim().replace(/\(예시\)/, '');
+    const pd = document.getElementById('pDrink');
+    if (name && !pd.value) pd.value = name;
+    go('swap');
+  }
+
+  (function buildReasons() {
+    const box = document.getElementById('reasons');
+    Object.entries(SWAPS).forEach(([k, r]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<span>' + r.emo + '</span>' + r.label;
+      b.addEventListener('click', () => {
+        if (spinning) return;
+        box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+        swapReason = k; lastPick = -1;
+        const f = document.getElementById('fact');
+        f.hidden = false;
+        f.innerHTML = '💡 ' + r.fact;
+        const sb = document.getElementById('spinBtn');
+        sb.disabled = false; sb.textContent = '돌리기';
+        setReel('🎰', '돌려 보세요!');
+        document.getElementById('why').textContent = '';
+        document.getElementById('mission').hidden = true;
+      });
+      box.appendChild(b);
+    });
+  })();
+
+  function setReel(emo, nm) {
+    const reel = document.getElementById('reel');
+    reel.querySelector('.emo').textContent = emo;
+    reel.querySelector('.nm').textContent = nm;
+  }
+
+  function spin() {
+    if (!swapReason || spinning) return;
+    const items = SWAPS[swapReason].items;
+    let pick;
+    do { pick = Math.floor(Math.random() * items.length); } while (items.length > 1 && pick === lastPick);
+    lastPick = pick;
+    const reel = document.getElementById('reel');
+    const btn = document.getElementById('spinBtn');
+    document.getElementById('why').textContent = '';
+    document.getElementById('mission').hidden = true;
+    reel.classList.remove('done');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const steps = reduce ? 0 : 14 + pick + Math.floor(Math.random() * items.length);
+    spinning = true; btn.disabled = true;
+    reel.classList.toggle('spin', steps > 0);
+    let i = 0, idx = (pick - steps % items.length + items.length * 10) % items.length;
+    const tick = () => {
+      if (i < steps) {
+        const it = items[idx]; setReel(it[0], it[1]);
+        idx = (idx + 1) % items.length; i++;
+        setTimeout(tick, 50 + i * i * 1.2);
+      } else {
+        const it = items[pick];
+        reel.classList.remove('spin'); reel.classList.add('done');
+        setReel(it[0], it[1]);
+        document.getElementById('why').textContent = it[2];
+        const m = document.getElementById('mission');
+        m.hidden = false; m.innerHTML = '🎯 1분 미션: <b>' + it[3] + '</b>';
+        document.getElementById('pInstead').value = it[1];
+        spinning = false; btn.disabled = false; btn.textContent = '다시 돌리기';
+      }
+    };
+    tick();
+  }
+
+  function makePromise() {
+    const drink = document.getElementById('pDrink').value.trim();
+    const instead = document.getElementById('pInstead').value.trim();
+    const when = basis.pWhen;
+    const err = document.getElementById('pError');
+    err.textContent = '';
+    if (!drink) { err.textContent = '줄일 음료를 적어 주세요.'; return; }
+    if (!when) { err.textContent = '언제인지 골라 주세요.'; return; }
+    if (!instead) { err.textContent = '대신 할 것을 적거나 룰렛을 돌려 주세요.'; return; }
+    const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    document.getElementById('pMsg').innerHTML =
+      esc(when) + ' <u>' + esc(drink) + '</u> 대신<br><u>' + esc(instead) + '</u>!';
+    const d = new Date(), end = new Date(d.getTime() + 6 * 864e5);
+    const md = x => (x.getMonth() + 1) + '월 ' + x.getDate() + '일';
+    document.getElementById('pDate').textContent = md(d) + ' ~ ' + md(end);
+    const w = document.getElementById('promiseWrap');
+    w.hidden = false;
+    w.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function restartAll() {
+    resetScan();
+    ['pDrink', 'pInstead'].forEach(id => document.getElementById(id).value = '');
+    document.querySelectorAll('.seg[data-target="pWhen"] button').forEach(x => x.classList.remove('on'));
+    basis.pWhen = null;
+    document.querySelectorAll('#reasons button').forEach(x => x.classList.remove('on'));
+    swapReason = null;
+    document.getElementById('fact').hidden = true;
+    setReel('❓', '이유를 먼저 골라요');
+    document.getElementById('why').textContent = '';
+    document.getElementById('mission').hidden = true;
+    const sb = document.getElementById('spinBtn'); sb.disabled = true; sb.textContent = '돌리기';
+    document.getElementById('promiseWrap').hidden = true;
+    lastCaf = 0; lastCafMode = 'label';
+    go('home');
+  }
+
 </script>
 </body>
 </html>
